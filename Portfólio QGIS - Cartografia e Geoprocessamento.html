@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartografia &amp; Geoprocessamento no QGIS — Portfólio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono para coordenadas/SRC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            forest: {
+              50: '#f3f7f5',
+              100: '#e2ece7',
+              200: '#c5dad0',
+              300: '#9cbfae',
+              400: '#6e9d89',
+              500: '#4c7f6b',
+              600: '#396554',
+              700: '#2e5144',
+              800: '#254137',
+              900: '#1b3129',
+              950: '#0f1d18',
+            },
+            parchment: '#f8f7f3',
+            ambermap: '#c98a3c',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Grade sutil de coordenadas cartográficas para os cards de mapa */
+    .map-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Padrão pontilhado sutil no fundo claro */
+    .topo-dots {
+      background-image: radial-gradient(rgba(46, 81, 68, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Animação suave para o modal e toast */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-parchment text-slate-800 font-sans antialiased selection:bg-forest-200 selection:text-forest-950">
+
+  <!-- =====================================================================
+       CONFIGURAÇÃO RÁPIDA (EDITE SEUS DADOS NO FINAL DO ARQUIVO NO <script>)
+       Procure por: "const CONFIG = {" para trocar WhatsApp, E-mail, LinkedIn,
+       Nome e os projetos/imagens reais do seu portfólio.
+       ===================================================================== -->
+
+  <!-- BARRA DE NAVEGAÇÃO FIXA -->
+  <header class="sticky top-0 z-40 w-full border-b border-forest-900/10 bg-parchment/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Logo / Marca -->
+      <a href="#inicio" class="group flex items-center gap-2.5 focus:outline-none">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-900 text-parchment shadow-sm transition group-hover:bg-forest-800">
+          <!-- Ícone Bússola / Mapa SVG -->
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon>
+            <line x1="9" y1="3" x2="9" y2="18"></line>
+            <line x1="15" y1="6" x2="15" y2="21"></line>
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <span class="block text-sm font-bold tracking-tight text-forest-950 sm:text-base" id="brand-name">Terra &amp; Traço</span>
+          <span class="block font-mono text-[10px] font-medium uppercase tracking-widest text-forest-700">Cartografia QGIS</span>
+        </div>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden items-center gap-7 md:flex" aria-label="Navegação principal">
+        <a href="#projetos" class="text-sm font-medium text-slate-700 transition hover:text-forest-800">Projetos</a>
+        <a href="#servicos" class="text-sm font-medium text-slate-700 transition hover:text-forest-800">Serviços</a>
+        <a href="#sobre" class="text-sm font-medium text-slate-700 transition hover:text-forest-800">Processo</a>
+        <a href="#contato" class="text-sm font-medium text-slate-700 transition hover:text-forest-800">Contato</a>
+      </nav>
+
+      <!-- CTA WhatsApp -->
+      <div class="flex items-center gap-2">
+        <a
+          id="nav-whatsapp-btn"
+          href="https://wa.me/5535999999999"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-forest-800 sm:px-4 sm:py-2.5 sm:text-sm"
+        >
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.47 0 .1 5.36.1 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.95-11.95a11.87 11.87 0 00-3.5-8.41zM12.07 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.63-.24-.37a9.86 9.86 0 01-1.52-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/>
+          </svg>
+          <span>WhatsApp</span>
+        </a>
+
+        <!-- Botão Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-forest-900/15 bg-white text-forest-900 md:hidden"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden border-t border-forest-900/10 bg-parchment px-4 py-3 md:hidden">
+      <div class="flex flex-col space-y-2">
+        <a href="#projetos" class="mobile-nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-forest-100">Projetos</a>
+        <a href="#servicos" class="mobile-nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-forest-100">Serviços</a>
+        <a href="#sobre" class="mobile-nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-forest-100">Processo</a>
+        <a href="#contato" class="mobile-nav-link rounded-lg px-3 py-2 text-sm font-medium text-slate-800 hover:bg-forest-100">Contato</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SEÇÃO HERO -->
+    <section id="inicio" class="relative overflow-hidden bg-forest-950 text-parchment">
+      <!-- Fundo com curvas de nível topográficas em SVG -->
+      <svg
+        class="pointer-events-none absolute inset-0 h-full w-full opacity-[0.14]"
+        viewBox="0 0 1200 600"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <path d="M-80 120C140 60 280 220 480 160C680 100 820 -20 1060 90C1140 125 1220 100 1280 70" stroke="#c5dad0" stroke-width="1.5"/>
+        <path d="M-80 165C160 95 290 265 510 195C730 125 840 20 1090 130C1160 160 1225 140 1280 110" stroke="#c5dad0" stroke-width="1.2"/>
+        <path d="M-80 210C180 130 300 310 540 230C780 150 860 60 1120 170C1180 195 1230 180 1280 150" stroke="#c5dad0" stroke-width="1.2"/>
+        <path d="M-60 440C160 350 320 510 560 410C800 310 920 460 1160 350C1220 322 1260 300 1300 280" stroke="#c5dad0" stroke-width="1.4"/>
+        <path d="M-60 490C190 390 350 560 590 450C830 340 940 500 1190 390C1240 368 1270 350 1300 330" stroke="#c5dad0" stroke-width="1.2"/>
+        <ellipse cx="960" cy="190" rx="180" ry="85" transform="rotate(-14 960 190)" stroke="#c5dad0" stroke-width="1.1"/>
+        <ellipse cx="960" cy="190" rx="125" ry="54" transform="rotate(-14 960 190)" stroke="#c5dad0" stroke-width="1.1"/>
+        <ellipse cx="960" cy="190" rx="70" ry="26" transform="rotate(-14 960 190)" stroke="#c5dad0" stroke-width="1.1"/>
+      </svg>
+
+      <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
+        <div class="grid items-center gap-12 lg:grid-cols-12">
+          <!-- Texto Principal -->
+          <div class="lg:col-span-7">
+            <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-forest-400/30 bg-forest-900/70 px-3.5 py-1.5 font-mono text-xs font-medium text-forest-200">
+              <span class="h-2 w-2 rounded-full bg-ambermap"></span>
+              SIRGAS 2000 &bull; UTM &bull; Produção Cartográfica no QGIS
+            </div>
+
+            <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:leading-[1.12]">
+              Cartografia temática, geoprocessamento e mapas técnicos no QGIS
+            </h1>
+
+            <p class="mt-5 max-w-2xl text-base leading-relaxed text-forest-100/90 sm:text-lg">
+              Transformo bases geográficas e dados de campo em mapas claros, precisos e prontos para licenciamento ambiental, planejamento urbano, agronegócio e apresentações executivas.
+            </p>
+
+            <!-- Botões CTA -->
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#projetos"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-ambermap px-6 py-3 text-sm font-bold text-forest-950 shadow-lg shadow-black/20 transition hover:bg-amber-500 sm:text-base"
+              >
+                Ver Projetos
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+              <a
+                href="#contato"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-forest-300/35 bg-forest-900/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-forest-800 sm:text-base"
+              >
+                Solicitar Orçamento
+              </a>
+            </div>
+          </div>
+
+          <!-- Cartão de Destaque Cartográfico -->
+          <div class="lg:col-span-5">
+            <div class="relative overflow-hidden rounded-2xl border border-forest-400/25 bg-forest-900/80 p-5 shadow-2xl backdrop-blur-sm sm:p-6">
+              <div class="mb-4 flex items-center justify-between border-b border-forest-700/80 pb-3">
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-forest-200">Padrão de Entrega</span>
+                <span class="rounded-md bg-forest-800 px-2 py-0.5 font-mono text-[11px] text-amber-300">EPSG:4674</span>
+              </div>
+
+              <!-- Miniatura estilizada de mapa -->
+              <div class="map-grid-bg relative mb-5 flex h-44 flex-col justify-between overflow-hidden rounded-xl border border-forest-600/40 bg-gradient-to-br from-forest-800 via-forest-700 to-emerald-900 p-4">
+                <!-- Polígonos ilustrativos -->
+                <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 360 180" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M40 140 L110 45 L210 65 L250 130 L165 160 Z" fill="rgba(201,138,60,0.32)" stroke="#e6b878" stroke-width="2"/>
+                  <path d="M180 20 Q240 60 310 35 T370 95" fill="none" stroke="#6ec6e6" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M-10 115 Q90 85 190 120 T370 105" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-dasharray="5 4"/>
+                  <circle cx="155" cy="95" r="5" fill="#fff"/>
+                  <circle cx="155" cy="95" r="10" fill="none" stroke="#fff" stroke-width="1.5" opacity="0.6"/>
+                </svg>
+
+                <div class="relative z-10 flex items-start justify-between">
+                  <span class="rounded-md bg-forest-950/80 px-2.5 py-1 text-[11px] font-semibold text-white">Layout Técnico A1/A0</span>
+                  <!-- Seta Norte -->
+                  <div class="flex flex-col items-center rounded-md bg-forest-950/75 px-2 py-1 text-white">
+                    <span class="text-[9px] font-bold leading-none">N</span>
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L6 20l6-4 6 4z"/></svg>
+                  </div>
+                </div>
+
+                <div class="relative z-10 flex items-end justify-between">
+                  <div class="rounded bg-forest-950/80 px-2 py-1 font-mono text-[10px] text-forest-100">
+                    21°33'S &bull; 45°26'W
+                  </div>
+                  <!-- Escala Gráfica -->
+                  <div class="rounded bg-forest-950/80 px-2 py-1 text-[9px] text-white">
+                    <div class="mb-0.5 flex h-1.5 w-16 overflow-hidden border border-white/70">
+                      <span class="w-1/2 bg-white"></span>
+                      <span class="w-1/2 bg-transparent"></span>
+                    </div>
+                    <div class="flex justify-between font-mono text-[8px] leading-none">
+                      <span>0</span><span>1 km</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Compactos -->
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-xl bg-forest-950/50 p-2.5">
+                  <p class="text-sm font-bold text-white sm:text-base">PDF / PNG</p>
+                  <p class="text-[11px] text-forest-200">300+ DPI</p>
+                </div>
+                <div class="rounded-xl bg-forest-950/50 p-2.5">
+                  <p class="text-sm font-bold text-white sm:text-base">GeoTIFF</p>
+                  <p class="text-[11px] text-forest-200">GeoPackage</p>
+                </div>
+                <div class="rounded-xl bg-forest-950/50 p-2.5">
+                  <p class="text-sm font-bold text-white sm:text-base">WebMap</p>
+                  <p class="text-[11px] text-forest-200">qgis2web</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO GALERIA DE PROJETOS FILTRÁVEL -->
+    <section id="projetos" class="topo-dots py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-forest-700">Portfólio Selecionado</span>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950 sm:text-4xl">
+              Mapas e análises espaciais
+            </h2>
+            <p class="mt-3 text-sm text-slate-600 sm:text-base">
+              Clique em qualquer projeto para abrir a ficha técnica completa com SRC, fontes de dados, plugins do QGIS e entregáveis.
+            </p>
+          </div>
+          <p class="font-mono text-xs text-slate-500">
+            Exibindo <span id="project-count" class="font-bold text-forest-900">6</span> projeto(s)
+          </p>
+        </div>
+
+        <!-- Filtros por Categoria -->
+        <div id="filter-bar" class="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar projetos por segmento">
+          <!-- Gerado via JS -->
+        </div>
+
+        <!-- Grid de Cards -->
+        <div id="projects-grid" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Gerado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO SERVIÇOS -->
+    <section id="servicos" class="border-y border-forest-900/10 bg-white py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-forest-700">Soluções Cartográficas</span>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950 sm:text-4xl">
+            Serviços especializados no QGIS
+          </h2>
+          <p class="mt-3 text-sm text-slate-600 sm:text-base">
+            Entregas organizadas, revisadas e compatíveis com o seu fluxo de trabalho técnico ou apresentação comercial.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <!-- Serviço 1 -->
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-parchment p-6 transition hover:border-forest-400 hover:shadow-md">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-forest-900 text-parchment">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-forest-950">Mapas Temáticos e Editoriais</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              Layouts de localização, uso e cobertura do solo, declividade, hipsometria e mapas para relatórios, TCCs e publicações.
+            </p>
+            <div class="mt-4 border-t border-slate-200/80 pt-3 font-mono text-[11px] font-medium text-forest-800">
+              PDF vetorial &bull; PNG 300 DPI &bull; A4 a A0
+            </div>
+          </article>
+
+          <!-- Serviço 2 -->
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-parchment p-6 transition hover:border-forest-400 hover:shadow-md">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-forest-900 text-parchment">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-forest-950">Licenciamento e CAR / Ambiental</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              Delimitação de APP, Reserva Legal, áreas consolidadas, bacias hidrográficas e mapas de apoio a estudos ambientais.
+            </p>
+            <div class="mt-4 border-t border-slate-200/80 pt-3 font-mono text-[11px] font-medium text-forest-800">
+              Shapefile &bull; KML/KMZ &bull; GeoPackage
+            </div>
+          </article>
+
+          <!-- Serviço 3 -->
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-parchment p-6 transition hover:border-forest-400 hover:shadow-md">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-forest-900 text-parchment">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-forest-950">Análise Espacial e Zoneamento</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              Cruzamento multicritério, áreas de influência (buffers), mapas de calor, isócronas, geomarketing e aptidão agrícola.
+            </p>
+            <div class="mt-4 border-t border-slate-200/80 pt-3 font-mono text-[11px] font-medium text-forest-800">
+              GeoTIFF &bull; CSV/XLSX &bull; Projeto .qgz
+            </div>
+          </article>
+
+          <!-- Serviço 4 -->
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-parchment p-6 transition hover:border-forest-400 hover:shadow-md">
+            <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-forest-900 text-parchment">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-forest-950">WebMaps Interativos (qgis2web)</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              Publicação de camadas leves para navegação no navegador com pop-ups informativos, busca e legenda dinâmica.
+            </p>
+            <div class="mt-4 border-t border-slate-200/80 pt-3 font-mono text-[11px] font-medium text-forest-800">
+              HTML/Leaflet &bull; GeoJSON &bull; Link Web
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO SOBRE / PROCESSO DE TRABALHO -->
+    <section id="sobre" class="bg-forest-950 py-16 text-parchment sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-12 lg:items-start">
+          <div class="lg:col-span-5">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-amber-300">Como funciona</span>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Fluxo claro do briefing à entrega final
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-forest-100/85 sm:text-base">
+              Você não precisa ter todos os arquivos prontos. Alinhamos o objetivo do mapa, buscamos bases oficiais (IBGE, INPE, MapBiomas, ANA, Topodata) quando necessário e validamos o layout antes da exportação definitiva.
+            </p>
+            <div class="mt-6 rounded-2xl border border-forest-700/80 bg-forest-900/70 p-5">
+              <p class="text-xs font-semibold uppercase tracking-wider text-forest-200">Bases &amp; Ferramentas Frequentes</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">QGIS 3.x LTR</span>
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">GDAL / GRASS</span>
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">IBGE &amp; INPE</span>
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">MapBiomas</span>
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">qgis2web</span>
+                <span class="rounded-lg bg-forest-800 px-2.5 py-1 font-mono text-xs text-forest-100">SIRGAS 2000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div class="rounded-2xl border border-forest-700/70 bg-forest-900/60 p-6">
+              <span class="font-mono text-xs font-bold text-amber-300">01</span>
+              <h3 class="mt-2 text-lg font-bold text-white">Briefing e dados</h3>
+              <p class="mt-2 text-sm text-forest-100/80">
+                Definimos área de estudo, objetivo, escala, prazo e verificamos arquivos enviados (KML, DXF, SHP, planilhas) ou bases públicas.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-forest-700/70 bg-forest-900/60 p-6">
+              <span class="font-mono text-xs font-bold text-amber-300">02</span>
+              <h3 class="mt-2 text-lg font-bold text-white">Processamento no QGIS</h3>
+              <p class="mt-2 text-sm text-forest-100/80">
+                Reprojeção de SRC, limpeza topológica, recortes, álgebra de mapas, buffers e análises espaciais documentadas.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-forest-700/70 bg-forest-900/60 p-6">
+              <span class="font-mono text-xs font-bold text-amber-300">03</span>
+              <h3 class="mt-2 text-lg font-bold text-white">Revisão e layout</h3>
+              <p class="mt-2 text-sm text-forest-100/80">
+                Montagem da composição final (legenda, grade, seta norte, escala e créditos) com envio de prévia para ajustes.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-forest-700/70 bg-forest-900/60 p-6">
+              <span class="font-mono text-xs font-bold text-amber-300">04</span>
+              <h3 class="mt-2 text-lg font-bold text-white">Entrega final</h3>
+              <p class="mt-2 text-sm text-forest-100/80">
+                Envio dos arquivos finais organizados por pasta (alta resolução para impressão, web e camadas vetoriais/raster).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO CONTATO & ORÇAMENTO -->
+    <section id="contato" class="topo-dots py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-10 lg:grid-cols-12">
+          <!-- Informações Diretas -->
+          <div class="lg:col-span-5">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-forest-700">Contato Direto</span>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-forest-950 sm:text-4xl">
+              Vamos tirar o seu mapa do papel?
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Envie os detalhes da sua área de estudo e o formato desejado. Respondo com estimativa de prazo e valor sob medida.
+            </p>
+
+            <div class="mt-8 space-y-3">
+              <a
+                id="contact-whatsapp-link"
+                href="https://wa.me/5535999999999"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-forest-500 hover:shadow-sm"
+              >
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.47 0 .1 5.36.1 11.95c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.95-11.95a11.87 11.87 0 00-3.5-8.41zM12.07 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.63-.24-.37a9.86 9.86 0 01-1.52-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 012.9 6.99c0 5.45-4.44 9.89-9.9 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-medium text-slate-500">WhatsApp</p>
+                  <p id="contact-whatsapp-text" class="text-sm font-bold text-forest-950">(35) 99999-9999</p>
+                </div>
+              </a>
+
+              <a
+                id="contact-email-link"
+                href="mailto:seuemail@exemplo.com"
+                class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-forest-500 hover:shadow-sm"
+              >
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest-100 text-forest-900">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-medium text-slate-500">E-mail</p>
+                  <p id="contact-email-text" class="text-sm font-bold text-forest-950">seuemail@exemplo.com</p>
+                </div>
+              </a>
+
+              <a
+                id="contact-linkedin-link"
+                href="https://www.linkedin.com/in/seu-perfil"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-forest-500 hover:shadow-sm"
+              >
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-900">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </span>
+                <div>
+                  <p class="text-xs font-medium text-slate-500">LinkedIn</p>
+                  <p id="contact-linkedin-text" class="text-sm font-bold text-forest-950">linkedin.com/in/seu-perfil</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Formulário Rápido que Gera Mensagem para WhatsApp -->
+          <div class="lg:col-span-7">
+            <form id="quote-form" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <h3 class="text-lg font-bold text-forest-950">Solicitar orçamento rápido</h3>
+              <p class="mt-1 text-xs text-slate-500">Ao enviar, a mensagem formatada é copiada e preparada para abrir no WhatsApp.</p>
+
+              <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="f-name" class="mb-1.5 block text-xs font-semibold text-slate-700">Seu nome *</label>
+                  <input id="f-name" type="text" required placeholder="Ex.: Mariana Souza" class="w-full rounded-xl border border-slate-300 bg-parchment/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20" />
+                </div>
+                <div>
+                  <label for="f-service" class="mb-1.5 block text-xs font-semibold text-slate-700">Tipo de mapa / serviço</label>
+                  <select id="f-service" class="w-full rounded-xl border border-slate-300 bg-parchment/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20">
+                    <option value="Mapa Temático / Localização">Mapa Temático / Localização</option>
+                    <option value="Licenciamento / CAR / Ambiental">Licenciamento / CAR / Ambiental</option>
+                    <option value="Análise Espacial / Zoneamento">Análise Espacial / Zoneamento</option>
+                    <option value="WebMap Interativo (qgis2web)">WebMap Interativo (qgis2web)</option>
+                    <option value="Outro projeto no QGIS">Outro projeto no QGIS</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="f-area" class="mb-1.5 block text-xs font-semibold text-slate-700">Município / Área de estudo</label>
+                  <input id="f-area" type="text" placeholder="Ex.: Varginha - MG / Fazenda 120 ha" class="w-full rounded-xl border border-slate-300 bg-parchment/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20" />
+                </div>
+                <div>
+                  <label for="f-format" class="mb-1.5 block text-xs font-semibold text-slate-700">Formato desejado</label>
+                  <input id="f-format" type="text" placeholder="Ex.: PDF A3 + GeoPackage" class="w-full rounded-xl border border-slate-300 bg-parchment/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20" />
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <label for="f-details" class="mb-1.5 block text-xs font-semibold text-slate-700">Detalhes do projeto *</label>
+                <textarea id="f-details" rows="4" required placeholder="Conte brevemente o objetivo do mapa, prazo estimado e se você já possui arquivos (KML, SHP, planilhas, etc.)." class="w-full rounded-xl border border-slate-300 bg-parchment/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-forest-600 focus:ring-2 focus:ring-forest-600/20"></textarea>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="submit"
+                  class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-forest-800 sm:w-auto"
+                >
+                  Preparar mensagem no WhatsApp
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+                <span class="text-xs text-slate-500">Retorno rápido em horário comercial</span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="border-t border-forest-900/10 bg-white py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+      <p class="text-xs text-slate-600">
+        &copy; <span id="current-year">2026</span> <strong class="text-forest-950" id="footer-brand">Terra &amp; Traço</strong> &mdash; Cartografia &amp; Geoprocessamento no QGIS.
+      </p>
+      <p class="font-mono text-[11px] text-slate-500">
+        SIRGAS 2000 &bull; Projetos sob medida para todo o Brasil
+      </p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE DETALHES / FICHA TÉCNICA DO PROJETO -->
+  <div
+    id="project-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-forest-950/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="animate-fade-up relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <!-- Cabeçalho do Modal -->
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div>
+          <span id="modal-category" class="inline-block rounded-full bg-forest-100 px-2.5 py-0.5 text-xs font-semibold text-forest-800">Categoria</span>
+          <h3 id="modal-title" class="mt-1.5 text-lg font-extrabold text-forest-950 sm:text-2xl">Título do Projeto</h3>
+        </div>
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+          aria-label="Fechar ficha técnica"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Conteúdo Rolável -->
+      <div class="overflow-y-auto px-5 py-5 sm:px-6">
+        <!-- Preview Ampliado -->
+        <div id="modal-preview" class="mb-6 overflow-hidden rounded-xl border border-slate-200"></div>
+
+        <!-- Problema Resolvido & Entregáveis -->
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-forest-800">Objetivo / Problema Resolvido</h4>
+            <p id="modal-problem" class="mt-1.5 text-sm leading-relaxed text-slate-600"></p>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-forest-800">Entregáveis</h4>
+            <p id="modal-deliverables" class="mt-1.5 text-sm leading-relaxed text-slate-600"></p>
+          </div>
+        </div>
+
+        <!-- Tabela de Ficha Técnica -->
+        <div class="mt-6 overflow-hidden rounded-xl border border-slate-200">
+          <div class="bg-forest-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-forest-900">
+            Ficha Técnica Cartográfica
+          </div>
+          <dl class="divide-y divide-slate-200 text-sm">
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-3 sm:gap-4">
+              <dt class="font-semibold text-slate-700">SRC / Datum</dt>
+              <dd id="modal-src" class="font-mono text-xs text-slate-700 sm:col-span-2 sm:text-sm"></dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-3 sm:gap-4">
+              <dt class="font-semibold text-slate-700">Fontes de Dados</dt>
+              <dd id="modal-sources" class="text-slate-600 sm:col-span-2"></dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-3 sm:gap-4">
+              <dt class="font-semibold text-slate-700">Ferramentas / Plugins</dt>
+              <dd id="modal-tools" class="text-slate-600 sm:col-span-2"></dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-3 sm:gap-4">
+              <dt class="font-semibold text-slate-700">Escala / Formato</dt>
+              <dd id="modal-scale" class="text-slate-600 sm:col-span-2"></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-parchment px-5 py-3.5 sm:px-6">
+        <button
+          id="modal-secondary-close"
+          type="button"
+          class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Fechar
+        </button>
+        <a
+          id="modal-whatsapp-cta"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-forest-800"
+        >
+          Solicitar um mapa similar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE CONFIRMAÇÃO -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl bg-forest-950 px-5 py-3 text-sm font-medium text-white opacity-0 shadow-xl transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <!-- SCRIPTS E DADOS EDITÁVEIS -->
+  <script>
+    // =========================================================================
+    // 1. EDITE SEUS DADOS DE CONTATO E MARCA AQUI
+    // =========================================================================
+    const CONFIG = {
+      brandName: "Terra & Traço",
+      whatsappNumber: "5535999999999", // Apenas números com DDI + DDD (Ex: 5535999999999)
+      whatsappDisplay: "(35) 99999-9999",
+      email: "seuemail@exemplo.com",
+      linkedinUrl: "https://www.linkedin.com/in/seu-perfil",
+      linkedinDisplay: "linkedin.com/in/seu-perfil",
+    };
+
+    // =========================================================================
+    // 2. EDITE SEUS PROJETOS AQUI
+    // Dica: Para usar uma imagem real exportada do QGIS, preencha "imageUrl"
+    // com o caminho da imagem (ex: "img/mapa-uso-solo.jpg"). Se ficar vazio (""),
+    // o site exibe automaticamente a prévia cartográfica em SVG.
+    // =========================================================================
+    const PROJECTS = [
+      {
+        id: 1,
+        title: "Uso e Cobertura do Solo — Microbacia",
+        category: "Ambiental",
+        shortDesc: "Classificação temática de vegetação nativa, pastagem, agricultura e corpos d'água com quantificação de área.",
+        imageUrl: "",
+        gradient: "from-emerald-900 via-forest-800 to-teal-900",
+        accent: "#7fd1ae",
+        coords: "21°34'S • 45°24'W",
+        scaleText: "1:25.000",
+        problem: "Necessidade de quantificar a evolução do uso do solo e identificar áreas prioritárias para recuperação ambiental em microbacia.",
+        deliverables: "Mapa temático em PDF (A2) para impressão, PNG 300 DPI para relatório e tabela XLSX com áreas em hectares e percentuais.",
+        src: "SIRGAS 2000 / UTM Zona 23S (EPSG:31983)",
+        sources: "MapBiomas Coleção 9, Sentinel-2, Hidrografia ANA",
+        tools: "QGIS 3.34, Semi-Automatic Classification Plugin, Calculadora de Campo",
+        scaleFormat: "1:25.000 • Folha A2 (PDF / PNG / GeoPackage)",
+      },
+      {
+        id: 2,
+        title: "Zoneamento Urbano e Eixos de Expansão",
+        category: "Urbano",
+        shortDesc: "Mapa de macrozonas, malha viária principal e áreas de interesse social para apoio ao Plano Diretor.",
+        imageUrl: "",
+        gradient: "from-slate-800 via-slate-700 to-forest-900",
+        accent: "#e6b878",
+        coords: "21°33'S • 45°26'W",
+        scaleText: "1:15.000",
+        problem: "Consolidar diferentes camadas municipais em uma prancha única e legível para audiência pública e equipe técnica.",
+        deliverables: "Prancha técnica A0 vetorial, WebMap interativo exportado via qgis2web e projeto .qgz organizado.",
+        src: "SIRGAS 2000 / UTM Zona 23S (EPSG:31983)",
+        sources: "Prefeitura Municipal, IBGE Malha de Setores Censitários, OpenStreetMap",
+        tools: "QGIS Layout de Impressão, Expressões de Rotulagem, qgis2web",
+        scaleFormat: "1:15.000 • Folha A0 + WebMap HTML",
+      },
+      {
+        id: 3,
+        title: "Declividade e Aptidão Mecanizável",
+        category: "Agro",
+        shortDesc: "Análise de relevo e classes de declividade (EMBRAPA) para planejamento de talhões e manejo conservacionista.",
+        imageUrl: "",
+        gradient: "from-amber-900 via-stone-800 to-forest-900",
+        accent: "#f3c969",
+        coords: "21°40'S • 45°18'W",
+        scaleText: "1:10.000",
+        problem: "Apoiar o produtor rural na definição de áreas seguras para mecanização e implantação de terraços.",
+        deliverables: "Mapa hipsométrico e de declividade em PDF A3, raster GeoTIFF classificado e curvas de nível em DXF.",
+        src: "SIRGAS 2000 / UTM Zona 23S (EPSG:31983)",
+        sources: "MDT ALOS PALSAR (12,5 m) e levantamento RTK do cliente",
+        tools: "GDAL Raster, Contour, Análise de Declividade, Reclassificação por Tabela",
+        scaleFormat: "1:10.000 • Folha A3 (PDF / GeoTIFF / DXF)",
+      },
+      {
+        id: 4,
+        title: "Localização e Entorno de Empreendimento",
+        category: "Imobiliário",
+        shortDesc: "Mapa comercial destacando acessos rodoviários, polos de serviços e raios de influência (5, 10 e 15 min).",
+        imageUrl: "",
+        gradient: "from-forest-900 via-cyan-900 to-slate-800",
+        accent: "#7dd3fc",
+        coords: "21°31'S • 45°25'W",
+        scaleText: "1:20.000",
+        problem: "Valorizar material de apresentação de loteamento demonstrando conectividade e conveniência no entorno.",
+        deliverables: "Mapa editorial de alta definição (PNG/PDF) para PDF de vendas, redes sociais e banner impresso.",
+        src: "SIRGAS 2000 (EPSG:4674)",
+        sources: "OpenStreetMap, Google Satellite (referência visual), dados do empreendedor",
+        tools: "QuickMapServices, Buffers / Isócronas, Simbologia em Camadas",
+        scaleFormat: "1:20.000 • Editorial (PNG 300 DPI / PDF)",
+      },
+      {
+        id: 5,
+        title: "Malha Logística e Rotas de Escoamento",
+        category: "Logística",
+        shortDesc: "Análise de corredores rodoviários, áreas de cobertura e densidade de pontos de entrega regionais.",
+        imageUrl: "",
+        gradient: "from-slate-900 via-zinc-800 to-amber-950",
+        accent: "#fdba74",
+        coords: "22°10'S • 45°50'W",
+        scaleText: "1:250.000",
+        problem: "Identificar gargalos de distribuição e visualizar clientes concentrados em um raio de 150 km do centro de distribuição.",
+        deliverables: "Mapa de calor (heatmap), matriz de distâncias em CSV e painel visual estático para diretoria.",
+        src: "SIRGAS 2000 (EPSG:4674)",
+        sources: "DNIT Rodovias, Base de clientes anonimizada, IBGE Limites Municipais",
+        tools: "QNEAT3, Mapa de Calor (Kernel), Junção Espacial",
+        scaleFormat: "1:250.000 • Folha A2 (PDF / CSV / GeoPackage)",
+      },
+      {
+        id: 6,
+        title: "Delimitação de Bacia e APP Hídrica",
+        category: "Ambiental",
+        shortDesc: "Mapeamento automático de divisores de água, drenagem e faixas marginais de proteção (APP).",
+        imageUrl: "",
+        gradient: "from-sky-950 via-forest-900 to-emerald-950",
+        accent: "#67e8f9",
+        coords: "21°28'S • 45°30'W",
+        scaleText: "1:12.500",
+        problem: "Gerar base vetorial consistente para licenciamento ambiental e relatório de outorga de recursos hídricos.",
+        deliverables: "GeoPackage com todas as camadas validadas, memoriais descritivos em tabela e prancha técnica A1.",
+        src: "SIRGAS 2000 / UTM Zona 23S (EPSG:31983)",
+        sources: "SRTM / Topodata INPE, Base Hidrográfica Ottocodificada (ANA)",
+        tools: "GRASS r.watershed, Buffer de APP, Checador de Topologia",
+        scaleFormat: "1:12.500 • Folha A1 (PDF / GPKG / SHP)",
+      },
+    ];
+
+    const CATEGORIES = ["Todos", "Ambiental", "Urbano", "Agro", "Imobiliário", "Logística"];
+    let activeCategory = "Todos";
+
+    // Utilitário de Toast (sem alert)
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-4");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 3200);
+    }
+
+    // Gera a prévia visual do mapa (Imagem real se houver imageUrl, senão SVG cartográfico)
+    function createMapPreviewHTML(project, heightClass = "h-48") {
+      if (project.imageUrl) {
+        return `
+          <div class="relative ${heightClass} w-full overflow-hidden bg-forest-950">
+            <img src="${project.imageUrl}" alt="${project.title}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.style.display='none'" />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="map-grid-bg relative flex ${heightClass} w-full flex-col justify-between overflow-hidden bg-gradient-to-br ${project.gradient} p-3.5">
+          <!-- Traços cartográficos vetoriais -->
+          <svg class="pointer-events-none absolute inset-0 h-full w-full opacity-90" viewBox="0 0 360 200" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 155 C60 110, 140 175, 220 120 S320 60, 380 95" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+            <path d="M-10 85 C70 40, 150 110, 240 60 S330 20, 380 55" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M75 150 L118 58 L226 48 L268 128 L178 168 Z" fill="${project.accent}33" stroke="${project.accent}" stroke-width="2"/>
+            <circle cx="176" cy="108" r="4.5" fill="#ffffff"/>
+            <circle cx="176" cy="108" r="10" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.6"/>
+          </svg>
+
+          <!-- Topo do preview: Tag e Seta Norte -->
+          <div class="relative z-10 flex items-start justify-between">
+            <span class="rounded-md bg-forest-950/75 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+              ${project.category}
+            </span>
+            <div class="flex flex-col items-center rounded bg-forest-950/70 px-1.5 py-1 text-white">
+              <span class="text-[8px] font-bold leading-none">N</span>
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L6 20l6-4 6 4z"/></svg>
+            </div>
+          </div>
+
+          <!-- Rodapé do preview: Coordenadas e Escala -->
+          <div class="relative z-10 flex items-end justify-between">
+            <span class="rounded bg-forest-950/75 px-2 py-0.5 font-mono text-[10px] text-forest-100">
+              ${project.coords}
+            </span>
+            <div class="rounded bg-forest-950/75 px-2 py-0.5 text-[9px] text-white">
+              <div class="mb-0.5 flex h-1 w-12 overflow-hidden border border-white/70">
+                <span class="w-1/2 bg-white"></span>
+                <span class="w-1/2 bg-transparent"></span>
+              </div>
+              <span class="block text-right font-mono text-[8px] leading-none">${project.scaleText}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Renderiza os botões de filtro
+    function renderFilters() {
+      const bar = document.getElementById("filter-bar");
+      bar.innerHTML = CATEGORIES.map((cat) => {
+        const active = cat === activeCategory;
+        return `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="filter-pill rounded-full px-4 py-2 text-xs font-semibold transition sm:text-sm ${
+              active
+                ? "bg-forest-900 text-white shadow-sm"
+                : "border border-slate-300 bg-white text-slate-700 hover:border-forest-500 hover:text-forest-900"
+            }"
+            role="tab"
+            aria-selected="${active}"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+
+      bar.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.category;
+          renderFilters();
+          renderProjects();
+        });
+      });
+    }
+
+    // Renderiza os cards de projetos
+    function renderProjects() {
+      const grid = document.getElementById("projects-grid");
+      const countEl = document.getElementById("project-count");
+      const filtered = activeCategory === "Todos"
+        ? PROJECTS
+        : PROJECTS.filter((p) => p.category === activeCategory);
+
+      countEl.textContent = filtered.length;
+
+      grid.innerHTML = filtered.map((project) => `
+        <article
+          data-project-id="${project.id}"
+          class="project-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-forest-400 hover:shadow-lg"
+          tabindex="0"
+          role="button"
+          aria-label="Abrir ficha técnica de ${project.title}"
+        >
+          ${createMapPreviewHTML(project, "h-48")}
+          <div class="flex flex-1 flex-col p-5">
+            <h3 class="text-base font-bold text-forest-950 transition group-hover:text-forest-700">
+              ${project.title}
+            </h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
+              ${project.shortDesc}
+            </p>
+            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-forest-800">
+              <span class="font-mono text-[11px] text-slate-500">${project.scaleText}</span>
+              <span class="inline-flex items-center gap-1 transition group-hover:translate-x-0.5">
+                Ver ficha técnica
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".project-card").forEach((card) => {
+        const open = () => openModal(Number(card.dataset.projectId));
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    // Modal de Ficha Técnica
+    const modal = document.getElementById("project-modal");
+    function openModal(id) {
+      const p = PROJECTS.find((item) => item.id === id);
+      if (!p) return;
+
+      document.getElementById("modal-category").textContent = p.category;
+      document.getElementById("modal-title").textContent = p.title;
+      document.getElementById("modal-preview").innerHTML = createMapPreviewHTML(p, "h-56 sm:h-72");
+      document.getElementById("modal-problem").textContent = p.problem;
+      document.getElementById("modal-deliverables").textContent = p.deliverables;
+      document.getElementById("modal-src").textContent = p.src;
+      document.getElementById("modal-sources").textContent = p.sources;
+      document.getElementById("modal-tools").textContent = p.tools;
+      document.getElementById("modal-scale").textContent = p.scaleFormat;
+
+      const msg = encodeURIComponent(`Olá! Vi o projeto "${p.title}" no seu portfólio QGIS e gostaria de solicitar um orçamento para um mapa similar.`);
+      document.getElementById("modal-whatsapp-cta").href = `https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // Inicialização
+    function init() {
+      // Aplicar dados de contato do CONFIG
+      document.getElementById("brand-name").textContent = CONFIG.brandName;
+      document.getElementById("footer-brand").textContent = CONFIG.brandName;
+      document.getElementById("current-year").textContent = new Date().getFullYear();
+
+      const waBase = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent("Olá! Gostaria de solicitar um orçamento para produção de mapa no QGIS.")}`;
+      document.getElementById("nav-whatsapp-btn").href = waBase;
+      document.getElementById("contact-whatsapp-link").href = waBase;
+      document.getElementById("contact-whatsapp-text").textContent = CONFIG.whatsappDisplay;
+      document.getElementById("contact-email-link").href = `mailto:${CONFIG.email}`;
+      document.getElementById("contact-email-text").textContent = CONFIG.email;
+      document.getElementById("contact-linkedin-link").href = CONFIG.linkedinUrl;
+      document.getElementById("contact-linkedin-text").textContent = CONFIG.linkedinDisplay;
+
+      // Renderizar filtros e projetos
+      renderFilters();
+      renderProjects();
+
+      // Eventos do modal
+      document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+      document.getElementById("modal-secondary-close").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+      });
+
+      // Menu mobile
+      const mobileBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileBtn.addEventListener("click", () => {
+        const isHidden = mobileMenu.classList.toggle("hidden");
+        mobileBtn.setAttribute("aria-expanded", String(!isHidden));
+      });
+      mobileMenu.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileMenu.classList.add("hidden");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // Formulário de orçamento -> Formata mensagem e abre WhatsApp
+      document.getElementById("quote-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("f-name").value.trim();
+        const service = document.getElementById("f-service").value;
+        const area = document.getElementById("f-area").value.trim() || "Não informado";
+        const format = document.getElementById("f-format").value.trim() || "A definir";
+        const details = document.getElementById("f-details").value.trim();
+
+        const message = [
+          `Olá! Meu nome é *${name}*.`,
+          `Gostaria de solicitar um orçamento de *${service}*.`,
+          `• *Área de estudo:* ${area}`,
+          `• *Formato desejado:* ${format}`,
+          `• *Detalhes:* ${details}`,
+        ].join("\n");
+
+        // Copiar para área de transferência com fallback seguro
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = message;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+        } catch (err) {
+          // Segue normalmente para o WhatsApp
+        }
+
+        const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+        showToast("Mensagem formatada e copiada! Abrindo o WhatsApp...");
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
