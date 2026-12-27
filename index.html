@@ -934,22 +934,41 @@
           role="button"
           aria-label="Abrir ficha técnica de ${project.title}"
         >
-          ${createMapPreviewHTML(project, "h-52", false)}
-          <div class="flex flex-1 flex-col border-t border-slate-100 p-5">
-            <h3 class="text-base font-bold text-forest-950 transition group-hover:text-forest-700">
-              ${project.title}
-            </h3>
-            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-              ${project.shortDesc}
-            </p>
-            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-forest-800">
-              <span class="font-mono text-[11px] text-slate-500">${project.scaleText}</span>
-              <span class="inline-flex items-center gap-1 transition group-hover:translate-x-0.5">
-                Ver ficha técnica
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-              </span>
-            </div>
-          </div>
+          ${createMapPreviewHTML(project, heightClass = "h-52", isModal = false) {
+  const safeAlt = project.imageAlt || `Mapa georreferenciado: ${project.title}`;
+  const fitClass = isModal ? "object-contain bg-forest-950" : "object-cover";
+
+  if (project.imageUrl) {
+    return `
+      <div class="map-grid-bg relative ${heightClass} w-full overflow-hidden bg-gradient-to-br ${project.gradient}">
+        <img
+          src="${project.imageUrl}"
+          alt="${safeAlt}"
+          loading="lazy"
+          class="h-full w-full ${fitClass} transition duration-300 group-hover:scale-[1.02]"
+          onerror="this.remove();"
+        />
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-forest-950/80 via-forest-950/35 to-transparent px-3.5 py-2 text-[11px] text-white">
+          <span class="rounded bg-forest-950/75 px-2 py-0.5 font-semibold">${project.category}</span>
+          <span class="rounded bg-forest-950/75 px-2 py-0.5 font-mono text-[10px]">${project.coords}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Fallback original (grade/SVG) quando imageUrl estiver vazio
+  return `
+    <div class="map-grid-bg relative ${heightClass} w-full overflow-hidden bg-gradient-to-br ${project.gradient} p-4 text-white">
+      <div class="flex items-start justify-between text-[11px]">
+        <span class="rounded bg-forest-950/75 px-2 py-0.5 font-semibold">${project.category}</span>
+        <span class="rounded bg-forest-950/75 px-2 py-0.5 font-mono text-[10px]">${project.scaleText}</span>
+      </div>
+      <div class="mt-auto flex items-end justify-between font-mono text-[10px] text-white/90">
+        <span>${project.coords}</span>
+      </div>
+    </div>
+  `;
+}
         </article>
       `).join("");
 
